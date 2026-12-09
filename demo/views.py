@@ -1,3 +1,19 @@
+from django.conf import settings
 from django.shortcuts import render
+from django.contrib.auth.decorators import login_required
+from django.http import FileResponse
 
 # Create your views here.
+
+# o doc fica fora das pastas publicas : só é entregue pela app
+DOCUMENTO = settings.BASE_DIR / "demo" / "ficheiros" / "documento-confidencial.pdf"
+
+@login_required
+def inicio(request):
+    """ pág. inicial: só com sessão iniciada """
+    return render(request, "demo/inicio.html")
+
+
+def download(request):
+    """ entrega do ficheiro confidencial """
+    return FileResponse(open(DOCUMENTO, "rb"), as_attachment=True, filename="documento-confidencial.pdf")

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <title>Página inicial</title>
+</head>
+<body>
+  <h1>Olá, {{ user.username }}</h1>
+  <p>Sessão iniciada.</p>
+
+  <p><a href="{% url 'download' %}">Descarregar documento confidencial</a></p>
+
+  <p>
+    <a href="/accounts/2fa/">Chaves de segurança</a> ·
+    <a href="{% url 'account_logout' %}">Terminar sessão</a>
+  </p>
+</body>
+</html>

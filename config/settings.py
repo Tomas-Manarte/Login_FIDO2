@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     'allauth',
     'allauth.account',
     'allauth.mfa',
+    'demo',
 ]
 
 MIDDLEWARE = [
@@ -146,6 +147,6 @@ MFA_WEBAUTHN_USER_VERIFICATION = "required"
 
 # URLs de redirecionamento criados por mim
 # Depois de iniciar sessão (provisorio mudar para "/" depois)
-LOGIN_REDIRECT_URL = "/accounts/2fa/"
+LOGIN_REDIRECT_URL = "/"
 # Depois de terminar sessão (provisório: muda para "/" no passo 7)
 LOGOUT_REDIRECT_URL = "/accounts/login/"
