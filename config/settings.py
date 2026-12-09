@@ -143,3 +143,9 @@ MAILERS = {
 MFA_SUPPORTED_TYPES = ["webauthn"]
 MFA_PASSKEY_LOGIN_ENABLED = True
 MFA_WEBAUTHN_USER_VERIFICATION = "required"
+
+# URLs de redirecionamento criados por mim
+# Depois de iniciar sessão (provisorio mudar para "/" depois)
+LOGIN_REDIRECT_URL = "/accounts/2fa/"
+# Depois de terminar sessão (provisório: muda para "/" no passo 7)
+LOGOUT_REDIRECT_URL = "/accounts/login/"
