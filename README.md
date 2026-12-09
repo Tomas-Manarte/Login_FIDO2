@@ -73,3 +73,24 @@ Em desenvolvimento.
 ## Autores
 
 Maura Soares, Miguel Gato e Tomás Manarte, Iscte-Sintra.
+
+## Documentação
+
+Django 6.1
+- [Tutorial, parte 1: projeto e aplicação](https://docs.djangoproject.com/en/6.1/intro/tutorial01/)
+- [Tutorial, parte 3: vistas e templates](https://docs.djangoproject.com/en/6.1/intro/tutorial03/)
+- [Definições: SECRET_KEY](https://docs.djangoproject.com/en/6.1/ref/settings/#secret-key)
+- [Sessões](https://docs.djangoproject.com/en/6.1/topics/http/sessions/)
+- [Middleware](https://docs.djangoproject.com/en/6.1/topics/http/middleware/)
+
+django-allauth
+- [Quickstart](https://docs.allauth.org/en/latest/installation/quickstart.html)
+- [MFA: introdução](https://docs.allauth.org/en/latest/mfa/introduction.html)
+- [MFA: WebAuthn](https://docs.allauth.org/en/latest/mfa/webauthn.html)
+- [MFA: configuração](https://docs.allauth.org/en/latest/mfa/configuration.html)
+- [Contas: configuração (reautenticação)](https://docs.allauth.org/en/latest/account/configuration.html)
+
+Outras
+- [python-dotenv](https://pypi.org/project/python-dotenv/)
+- [NIST SP 800-207: Zero Trust Architecture](https://doi.org/10.6028/NIST.SP.800-207)
+- [W3C Web Authentication Level 3](https://www.w3.org/TR/webauthn-3/)
