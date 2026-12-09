@@ -150,3 +150,7 @@ MFA_WEBAUTHN_USER_VERIFICATION = "required"
 LOGIN_REDIRECT_URL = "/"
 # Depois de terminar sessão (provisório: muda para "/" no passo 7)
 LOGOUT_REDIRECT_URL = "/accounts/login/"
+# Autenticação considerada recente durante 90 segundos (por omissão: 300)
+ACCOUNT_REAUTHENTICATION_TIMEOUT = 90
+# Adaptador próprio: reautenticação só com passkey (ver demo/adapter.py)
+ACCOUNT_ADAPTER = "demo.adapter.AdaptadorConta"

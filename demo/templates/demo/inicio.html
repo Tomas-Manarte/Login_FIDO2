@@ -5,14 +5,18 @@
   <title>Página inicial</title>
 </head>
 <body>
+  <nav>
+    <a href="{% url 'inicio' %}">Início</a> ·
+    <a href="/accounts/2fa/">Chaves de segurança</a> ·
+    <a href="{% url 'account_change_password' %}">Alterar palavra-passe</a> ·
+    <a href="{% url 'account_email' %}">Email</a> ·
+    <a href="{% url 'account_logout' %}">Terminar sessão</a>
+  </nav>
+
   <h1>Olá, {{ user.username }}</h1>
   <p>Sessão iniciada.</p>
 
+  <h2>Documentos</h2>
   <p><a href="{% url 'download' %}">Descarregar documento confidencial</a></p>
-
-  <p>
-    <a href="/accounts/2fa/">Chaves de segurança</a> ·
-    <a href="{% url 'account_logout' %}">Terminar sessão</a>
-  </p>
 </body>
 </html>
