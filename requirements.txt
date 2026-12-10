@@ -1,3 +1,4 @@
-Django>=6.1,<6.2
+Django==6.1.4
 django-allauth[mfa]==65.23.1
-python-dotenv>=1.0
+fido2==2.3.0
+python-dotenv==1.2.4
