@@ -4,19 +4,19 @@ Protótipo de demonstração do projeto de grupo da unidade curricular de Arquit
 
 Aplicação web em Django que demonstra a articulação entre a autenticação FIDO2 (passkeys) e a verificação contínua da identidade numa arquitetura de Confiança Zero (Zero Trust).
 
-O que mostra cada cenário, está no [Guia da demonstração](GUIA-DEMONSTRACAO.md).
+Os cenários de demonstração, o comportamento esperado em cada um e a respetiva justificação encontram-se no [Guia da demonstração](GUIA-DEMONSTRACAO.md).
 
 ## Funcionalidades
 
-- Início de sessão com passkey (Windows Hello ou telemóvel), sem palavra-passe.
-- Numa conta com passkey, a palavra-passe sozinha não chega: a passkey é pedida como segundo fator.
-- Página inicial com a lista de condições de acesso ao documento confidencial (verde: cumprida; vermelho riscado: em falta).
-- Nova verificação com passkey antes de abrir o documento, válida durante 60 segundos.
-- Acesso ao documento só para o grupo Direção (menor privilégio) e só para contas com passkey registada.
-- Fim da sessão por inatividade (5 minutos).
-- Fim da sessão quando o endereço IP muda (simulado).
+- Início de sessão com passkey (Windows Hello, Touch ID ou telemóvel), sem palavra-passe.
+- Exigência da passkey como segundo fator nas contas que a tenham registada; a palavra-passe, por si só, não é suficiente.
+- Página inicial com a lista das condições de acesso ao documento confidencial (verde: cumprida; vermelho e riscado: não cumprida).
+- Reautenticação com passkey antes da abertura do documento, válida durante 60 segundos.
+- Acesso ao documento restrito ao grupo Direção (menor privilégio) e a contas com passkey registada.
+- Fim da sessão por inatividade, ao fim de 5 minutos.
+- Fim da sessão quando o endereço IP se altera (simulado).
 - Recusa do acesso ao documento quando o dispositivo não está conforme (simulado).
-- Temporizadores da sessão e da validade da passkey.
+- Temporizadores da sessão e da validade da reautenticação.
 
 ## Estrutura
 
@@ -24,62 +24,86 @@ O que mostra cada cenário, está no [Guia da demonstração](GUIA-DEMONSTRACAO.
 Login_FIDO2/
 ├── config/
 │   ├── settings.py              configuração e políticas globais (passkeys, tempos, middleware)
-│   └── urls.py                  endereços principais (allauth e app demo)
+│   └── urls.py                  endereços principais (django-allauth e aplicação demo)
 ├── demo/
-│   ├── adapter.py               aceita só a passkey na reautenticação
+│   ├── adapter.py               restringe a reautenticação à passkey
 │   ├── avaliador.py             avalia as condições de acesso
 │   ├── politicas_acesso.py      aplica as políticas: permite ou nega o acesso
 │   ├── middleware.py            verifica o endereço IP em todos os pedidos
 │   ├── views.py                 recursos: página inicial e documento confidencial
-│   ├── simulacao.py             simulação da mudança de IP e do dispositivo não conforme
-│   ├── urls.py                  endereços da app
+│   ├── simulacao.py             simulação da alteração do IP e do dispositivo não conforme
+│   ├── urls.py                  endereços da aplicação
 │   ├── ficheiros/               documento confidencial (fora das pastas públicas)
 │   ├── static/demo/             temporizadores (contadores.js)
-│   └── templates/demo/          páginas da app (home.html, documento.html)
+│   └── templates/demo/          páginas da aplicação (home.html, documento.html)
 ├── templates/account/           página "Confirmar acesso" (substitui a do django-allauth)
-├── .env                         chave secreta (não vai para o repositório)
+├── .env                         chave secreta (não incluída no repositório)
 ├── requirements.txt
 └── manage.py
 ```
 
 ## Requisitos
 
+- Git
 - Python 3.12 ou superior (testado com Python 3.14.7)
 - Django 6.1
 - django-allauth 65.23.1 (com o módulo `mfa`)
 - python-dotenv
-- Browser com suporte de WebAuthn (Chrome, Edge ou Firefox)
-- Autenticador FIDO2: Windows Hello, telemóvel ou chave de segurança
+- Navegador com suporte de WebAuthn (Chrome, Edge ou Firefox)
+- Autenticador FIDO2: Windows Hello (Windows), Touch ID (macOS), telemóvel ou chave de segurança
 
 ## Instalação
+
+1. Clonar o repositório (procedimento comum a todos os sistemas):
 
 ```
 git clone https://github.com/Tomas-Manarte/Login_FIDO2.git
 cd Login_FIDO2
+```
+
+2. Criar e ativar o ambiente virtual e instalar as dependências.
+
+**Windows** (PowerShell):
+
+```
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
 
-Se o PowerShell bloquear a ativação do ambiente virtual, executar antes:
+Caso o PowerShell bloqueie a ativação do ambiente virtual, executar previamente:
 
 ```
 Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 ```
 
+**macOS e Linux** (Terminal):
+
+```
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+Com o ambiente virtual ativo, os comandos seguintes são idênticos em todos os sistemas.
+
 ## Configuração
 
-1. Gerar uma chave secreta:
+Os comandos desta secção devem ser executados com o ambiente virtual ativo (indicado por `(.venv)` no início da linha de comandos).
+
+1. Gerar uma chave secreta (o comando apresenta uma sequência aleatória de caracteres):
 
 ```
 python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
 ```
 
-2. Criar um ficheiro `.env` na raiz do projeto, com a chave entre aspas simples:
+2. Criar o ficheiro `.env` na raiz do projeto (no mesmo nível do `manage.py`), com a chave gerada entre aspas simples:
 
 ```
 DJANGO_SECRET_KEY='chave_gerada'
 ```
+
+Cada instalação deve usar uma chave própria. A chave não deve ser partilhada nem incluída no repositório.
 
 3. Criar a base de dados:
 
@@ -93,14 +117,44 @@ python manage.py migrate
 python manage.py runserver
 ```
 
-Abrir http://localhost:8000. Usar `localhost` e não `127.0.0.1`, porque a passkey fica associada ao domínio onde foi registada.
+Aceder a http://localhost:8000. Deve usar-se `localhost` e não `127.0.0.1`, porque a passkey fica associada ao domínio em que foi registada.
+
+Para terminar o servidor, premir `Ctrl+C` no terminal.
+
+Em utilizações posteriores, basta ativar o ambiente virtual na pasta do projeto e iniciar o servidor:
+
+```
+.\.venv\Scripts\Activate.ps1      # Windows
+source .venv/bin/activate         # macOS e Linux
+python manage.py runserver
+```
+
+## Endereços
+
+Os endereços são relativos a `http://localhost:8000`.
+
+| Endereço | Função |
+|---|---|
+| `/` | Página inicial: condições de acesso, temporizadores e simulações |
+| `/accounts/login/` | Início de sessão (passkey ou palavra-passe) |
+| `/accounts/signup/` | Criação de conta |
+| `/accounts/logout/` | Fim de sessão |
+| `/accounts/email/` | Gestão e confirmação do endereço de email |
+| `/accounts/password/change/` | Alteração da palavra-passe |
+| `/accounts/2fa/` | Chaves de segurança: registo e gestão de passkeys |
+| `/documento/` | Documento confidencial (aplica todas as políticas e exige reautenticação) |
+| `/documento/ficheiro/` | Ficheiro PDF do documento, apresentado na página anterior |
+| `/simular-ip/` | Simulação de um pedido proveniente de outro endereço IP |
+| `/simular-dispositivo/` | Alternância do estado do dispositivo entre conforme e não conforme |
+
+Os endereços de simulação aceitam apenas pedidos POST, enviados a partir dos botões da página inicial. A página de administração do Django (`/admin/`) encontra-se desativada.
 
 ## Primeira utilização
 
-1. Em "Inscrever-se", criar uma conta com email.
-2. Confirmar o email com o link que aparece no terminal do servidor (os emails são escritos na consola).
-3. Em "Chaves de segurança", adicionar uma passkey. Se um gestor de palavras-passe (por exemplo, o Bitwarden) intercetar o registo, escolher a opção do próprio dispositivo para usar o Windows Hello.
-4. Juntar a conta ao grupo Direção. A base de dados não vai para o repositório, por isso este passo repete-se em cada instalação:
+1. Em "Inscrever-se", criar uma conta com endereço de email.
+2. Confirmar o endereço de email através da ligação apresentada no terminal do servidor (o envio de emails está configurado para a consola). A passkey só pode ser registada depois desta confirmação.
+3. Em "Chaves de segurança", registar uma passkey. No Windows, a passkey é guardada no Windows Hello e fica associada ao dispositivo; no macOS, é guardada nas Palavras-passe do iCloud (Touch ID) e sincronizada entre os dispositivos Apple. Se um gestor de palavras-passe (por exemplo, o Bitwarden) intercetar o registo, selecionar a opção do próprio dispositivo.
+4. Associar a conta ao grupo Direção. Como a base de dados não é incluída no repositório, este passo deve ser repetido em cada instalação. Num segundo terminal, com o ambiente virtual ativo (o servidor pode continuar em execução no primeiro):
 
 ```
 python manage.py shell
@@ -113,31 +167,31 @@ User.objects.get(username="nome_da_conta").groups.add(grupo)
 exit()
 ```
 
-Para demonstrar o menor privilégio, criar uma segunda conta sem passkey e fora do grupo.
+Para demonstrar o princípio do menor privilégio, criar uma segunda conta, sem passkey e fora do grupo Direção.
 
 ## Parâmetros das políticas
 
 | Parâmetro | Ficheiro | Valor |
 |---|---|---|
-| `MFA_SUPPORTED_TYPES` | `config/settings.py` | `["webauthn"]`: só passkeys, sem códigos temporários |
-| `MFA_WEBAUTHN_USER_VERIFICATION` | `config/settings.py` | `"required"`: pede o PIN ou a biometria |
-| `ACCOUNT_REAUTHENTICATION_TIMEOUT` | `config/settings.py` | `60` segundos de validade da passkey |
-| `SESSION_COOKIE_AGE` | `config/settings.py` | `300` segundos sem atividade |
+| `MFA_SUPPORTED_TYPES` | `config/settings.py` | `["webauthn"]`: apenas passkeys, sem códigos temporários |
+| `MFA_WEBAUTHN_USER_VERIFICATION` | `config/settings.py` | `"required"`: exige PIN ou biometria |
+| `ACCOUNT_REAUTHENTICATION_TIMEOUT` | `config/settings.py` | `60`: validade da reautenticação, em segundos |
+| `SESSION_COOKIE_AGE` | `config/settings.py` | `300`: tempo máximo de inatividade, em segundos |
 | `GRUPO_AUTORIZADO` | `demo/avaliador.py` | `"Direção"` |
 
 ## Segurança
 
-- O ficheiro `.env` e a base de dados `db.sqlite3` não são enviados para o repositório (ver `.gitignore`).
-- O servidor de desenvolvimento do Django e a definição `DEBUG = True` destinam-se apenas a testes locais e não devem ser usados em produção.
-- A mudança de endereço IP e o estado do dispositivo são simulados, para efeitos de demonstração.
-- A página de administração do Django (`/admin/`) está desativada, porque o início de sessão nessa página usa apenas palavra-passe.
+- O ficheiro `.env` e a base de dados `db.sqlite3` não são incluídos no repositório (ver `.gitignore`).
+- O servidor de desenvolvimento do Django e a definição `DEBUG = True` destinam-se exclusivamente a testes locais e não devem ser usados em produção.
+- A alteração do endereço IP e o estado do dispositivo são simulados, para efeitos de demonstração.
+- A página de administração do Django (`/admin/`) está desativada, porque o respetivo início de sessão usa apenas palavra-passe.
 
 ## Limitações
 
 - O contexto (endereço IP e dispositivo) é avaliado durante a sessão, mas não no início de sessão.
-- A passkey protege a credencial, mas não protege contra um dispositivo já comprometido.
-- Depois de aberto, o documento pode ser guardado a partir do visualizador do browser.
-- O `avaliador.py` usa funções internas do django-allauth 65.23.1, que podem mudar noutras versões.
+- A passkey protege a credencial, mas não protege contra um dispositivo comprometido.
+- Depois de apresentado, o documento pode ser guardado a partir do visualizador do navegador.
+- O `avaliador.py` recorre a funções internas do django-allauth 65.23.1, que podem ser alteradas em versões futuras.
 
 ## Estado
 
@@ -165,7 +219,7 @@ django-allauth
 - [MFA: WebAuthn](https://docs.allauth.org/en/latest/mfa/webauthn.html)
 - [MFA: configuração](https://docs.allauth.org/en/latest/mfa/configuration.html)
 - [Contas: configuração (reautenticação)](https://docs.allauth.org/en/latest/account/configuration.html)
-- [Personalizar templates](https://docs.allauth.org/en/latest/common/templates.html)
+- [Personalização de templates](https://docs.allauth.org/en/latest/common/templates.html)
 
 Outras
 - [python-dotenv](https://pypi.org/project/python-dotenv/)
