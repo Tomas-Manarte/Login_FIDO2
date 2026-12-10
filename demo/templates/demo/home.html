@@ -25,5 +25,14 @@
     <input type="text" name="ip_simulado" value="203.0.113.7">
     <button type="submit">Simular acesso de outro IP</button>
   </form>
+    <p>Estado do dispositivo:
+    {% if request.session.dispositivo_nao_conforme %}<strong>não conforme</strong>{% else %}conforme{% endif %}
+  </p>
+  <form method="post" action="{% url 'simular_dispositivo' %}">
+    {% csrf_token %}
+    <button type="submit">
+      {% if request.session.dispositivo_nao_conforme %}Repor dispositivo conforme{% else %}Simular dispositivo não conforme{% endif %}
+    </button>
+  </form>
 </body>
 </html>

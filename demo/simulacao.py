@@ -15,3 +15,11 @@ def simula_ip(request):
     if ip_simulado:
         request.session["ip_simulado"] = ip_simulado
     return redirect("home")
+
+@login_required
+@require_POST
+def simula_dispositivo(request):
+    """ alterna o estado simulado do dispositivo: conforme / não conforme """
+    estado = request.session.get("dispositivo_nao_conforme", False)
+    request.session["dispositivo_nao_conforme"] = not estado
+    return redirect("home")
