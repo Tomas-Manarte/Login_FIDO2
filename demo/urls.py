@@ -1,6 +1,8 @@
 from django.urls import path
-from . import views
+from . import simulacao, views
 
 urlpatterns = [
-    path("", views.inicio, name="inicio"), 
-    path("download/", views.download, name="download"),] # type: ignore
+    path("", views.home, name="home"),
+    path("download/", views.download, name="download"), #type: ignore
+    path("simular-ip/", simulacao.simula_ip, name="simular_ip"),
+]

@@ -6,7 +6,7 @@
 </head>
 <body>
   <nav>
-    <a href="{% url 'inicio' %}">Início</a> ·
+    <a href="{% url 'home' %}">Início</a> ·
     <a href="/accounts/2fa/">Chaves de segurança</a> ·
     <a href="{% url 'account_change_password' %}">Alterar palavra-passe</a> ·
     <a href="{% url 'account_email' %}">Email</a> ·
@@ -18,5 +18,12 @@
 
   <h2>Documentos</h2>
   <p><a href="{% url 'download' %}">Descarregar documento confidencial</a></p>
+
+  <h2>Demonstração</h2>
+  <form method="post" action="{% url 'simular_ip' %}">
+    {% csrf_token %}
+    <input type="text" name="ip_simulado" value="203.0.113.7">
+    <button type="submit">Simular acesso de outro IP</button>
+  </form>
 </body>
 </html>
