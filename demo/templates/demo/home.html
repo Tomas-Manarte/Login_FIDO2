@@ -1,8 +1,17 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="pt">
 <head>
   <meta charset="utf-8">
   <title>Página inicial</title>
+  <style>
+    .ok { color: green; }
+    .falha { color: red; text-decoration: line-through; }
+    .pendente { color: gray; }
+    .error { color: red; font-weight: bold; }
+    .success { color: green; }
+    .warning { color: darkorange; }
+  </style>
 </head>
 <body>
   <nav>
@@ -13,11 +22,39 @@
     <a href="{% url 'account_logout' %}">Terminar sessão</a>
   </nav>
 
-  <h1>Olá, {{ user.username }}</h1>
-  <p>Sessão iniciada.</p>
+  {% for mensagem in messages %}
+    <p class="{{ mensagem.tags }}">{{ mensagem }}</p>
+  {% endfor %}
 
-  <h2>Documentos</h2>
-  <p><a href="{% url 'download' %}">Descarregar documento confidencial</a></p>
+  <h1>Olá, {{ user.username }}</h1>
+  <p>A sessão termina por inatividade daqui a
+    <strong><span id="tempo-sessao" data-segundos="{{ condicoes.segundos_sessao }}"></span></strong>.
+  </p>
+
+  <h2>Documento confidencial</h2>
+  <p>Para abrir o documento, é preciso:</p>
+  <ul>
+    <li class="ok">✔ Sessão iniciada e ativa (termina após 5 minutos sem atividade)</li>
+    <li class="ok">✔ Mesmo endereço IP do início de sessão</li>
+    <li class="{% if condicoes.grupo_autorizado %}ok{% else %}falha{% endif %}">
+      {% if condicoes.grupo_autorizado %}✔{% else %}✘{% endif %} Pertencer ao grupo Direção
+    </li>
+    <li class="{% if condicoes.dispositivo_conforme %}ok{% else %}falha{% endif %}">
+      {% if condicoes.dispositivo_conforme %}✔{% else %}✘{% endif %} Dispositivo conforme
+    </li>
+    <li class="{% if condicoes.passkey_registada %}ok{% else %}falha{% endif %}">
+      {% if condicoes.passkey_registada %}✔{% else %}✘{% endif %} Ter uma passkey registada
+    </li>
+    {% if condicoes.passkey_confirmada %}
+      <li id="linha-passkey" class="ok">
+        ✔ Passkey confirmada (válida durante mais
+        <span id="tempo-passkey" data-segundos="{{ condicoes.segundos_passkey }}"></span>)
+      </li>
+    {% else %}
+      <li class="pendente">… Confirmar com a passkey (pedida ao abrir o documento)</li>
+    {% endif %}
+  </ul>
+  <p><a href="{% url 'pagina_documento' %}">Abrir documento confidencial</a></p>
 
   <h2>Demonstração</h2>
   <form method="post" action="{% url 'simular_ip' %}">
@@ -25,14 +62,13 @@
     <input type="text" name="ip_simulado" value="203.0.113.7">
     <button type="submit">Simular acesso de outro IP</button>
   </form>
-    <p>Estado do dispositivo:
-    {% if request.session.dispositivo_nao_conforme %}<strong>não conforme</strong>{% else %}conforme{% endif %}
-  </p>
   <form method="post" action="{% url 'simular_dispositivo' %}">
     {% csrf_token %}
     <button type="submit">
-      {% if request.session.dispositivo_nao_conforme %}Repor dispositivo conforme{% else %}Simular dispositivo não conforme{% endif %}
+      {% if condicoes.dispositivo_conforme %}Simular dispositivo não conforme{% else %}Repor dispositivo conforme{% endif %}
     </button>
   </form>
+
+  <script src="{% static 'demo/contadores.js' %}"></script>
 </body>
 </html>

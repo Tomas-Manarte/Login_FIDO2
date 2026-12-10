@@ -1,0 +1,31 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <title>Documento confidencial</title>
+  <style>
+    .ok { color: green; }
+    .pendente { color: gray; }
+    iframe { width: 100%; height: 75vh; border: 1px solid #ccc; }
+  </style>
+</head>
+<body>
+  <p><a href="{% url 'home' %}">← Voltar ao início</a></p>
+
+  <h1>Acesso autorizado</h1>
+  <ul>
+    <li id="linha-passkey" class="ok">
+      ✔ Identidade confirmada com a passkey. Pode reabrir o documento sem confirmar durante mais
+      <strong><span id="tempo-passkey" data-segundos="{{ condicoes.segundos_passkey }}"></span></strong>
+    </li>
+    <li>A sessão termina por inatividade daqui a
+      <strong><span id="tempo-sessao" data-segundos="{{ condicoes.segundos_sessao }}"></span></strong>
+    </li>
+  </ul>
+
+  <iframe src="{% url 'ficheiro_documento' %}" title="Documento confidencial"></iframe>
+
+  <script src="{% static 'demo/contadores.js' %}"></script>
+</body>
+</html>

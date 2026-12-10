@@ -1,41 +1,56 @@
-from functools import wraps
-
+from django.views.decorators.clickjacking import xframe_options_sameorigin
 from django.conf import settings
-from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
-from django.http import FileResponse, HttpResponseForbidden
-from allauth.account.decorators import reauthentication_required, wraps
+from django.http import FileResponse
+from django.shortcuts import render
+from allauth.account.decorators import reauthentication_required
+
+from . import avaliador
+from .politicas_acesso import (
+    exige_dispositivo_conforme,
+    exige_grupo_autorizado,
+    exige_passkey_registada,
+)
 
 # Create your views here.
 
 # o doc fica fora das pastas publicas : só é entregue pela app
 DOCUMENTO = settings.BASE_DIR / "demo" / "ficheiros" / "documento-confidencial.pdf"
 
-# ----- politicas ---.
-def dispositivo_conforme(view):
-    """ só dispositivos conformes acedem ao recurso"""
-    @wraps(view)
-    def verifica_conformidade_dispositivo(request, *args, **kwargs):
-        if request.session.get("dispositivo_nao_conforme"):
-            return HttpResponseForbidden(
-                "<h1>Acesso negado</h1>" 
-                "<p>O dispositivo não cumpre os requisitos de segurança.</p>"
-                  "<p><a href='/'>Voltar</a></p>")
-        return view(request, *args, **kwargs)
-    return verifica_conformidade_dispositivo
-        
 
-# ----- protecao de acesso a recursos (ACL) -----
+
+
+# o doc fica fora das pastas publicas : só é entregue pela app
+DOCUMENTO = settings.BASE_DIR / "demo" / "ficheiros" / "documento-confidencial.pdf"
+
+
 @login_required
 def home(request):
-    """ pág. inicial: só com sessão iniciada """
-    return render(request, "demo/home.html")
+    """ página inicial: só com sessão iniciada; mostra as condições de acesso """
+    condicoes = avaliador.avaliar_condicoes(request)
+    return render(request, "demo/home.html", {"condicoes": condicoes})
 
+
+# ----- documento confidencial -----
+# ordem das verificações: sessão → grupo → dispositivo → passkey registada → passkey nos últimos 60 s
 
 @login_required # type: ignore
-@dispositivo_conforme
+@exige_grupo_autorizado
+@exige_dispositivo_conforme
+@exige_passkey_registada
 @reauthentication_required
-def download(request):
-    """ entrega do ficheiro confidencial """
-    return FileResponse(open(DOCUMENTO, "rb"), as_attachment=True, filename="documento-confidencial.pdf")
+def pagina_documento(request):
+    """ página "Acesso autorizado": mostra o documento confidencial e os tempos """
+    condicoes = avaliador.avaliar_condicoes(request)
+    return render(request, "demo/documento.html", {"condicoes": condicoes})
 
+
+@xframe_options_sameorigin  # permite mostrar o PDF numa moldura, mas só dentro deste site
+@login_required # type: ignore
+@exige_grupo_autorizado
+@exige_dispositivo_conforme
+@exige_passkey_registada
+@reauthentication_required
+def ficheiro_documento(request):
+    """ entrega o PDF para ser mostrado no browser (sem descarregar) """
+    return FileResponse(open(DOCUMENTO, "rb"), as_attachment=False, filename="documento-confidencial.pdf")
